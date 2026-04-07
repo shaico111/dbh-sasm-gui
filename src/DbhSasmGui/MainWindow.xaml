@@ -70,8 +70,10 @@
                   <Button Grid.Column="2" Content="Next to game" Width="96" Click="GuessLegacyNextToGame_Click"
                           ToolTip="Set legacy tool path to SessionAutoSaveManager.exe in the same folder as the game exe (if present)."/>
                 </Grid>
-                <CheckBox x:Name="PassGameExeCheck" Content="Pass game path to tool (-e). Leave off for registry / working-directory discovery (recommended for Steam)."
-                          TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <CheckBox x:Name="PassGameExeCheck" Margin="0,0,0,8">
+                  <TextBlock TextWrapping="Wrap"
+                             Text="Pass game path to tool (-e). Leave off for registry / working-directory discovery (recommended for Steam)."/>
+                </CheckBox>
                 <TextBlock TextWrapping="Wrap" Foreground="DarkOrange" FontSize="11"
                            Text="Note: pointing -e at a Steam-installed DetroitBecomeHuman.exe may trigger Steam initialization issues for some setups (per original readme). Use -e mainly for non-Steam installs."/>
               </StackPanel>
