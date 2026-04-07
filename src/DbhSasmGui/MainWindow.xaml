@@ -1,0 +1,167 @@
+<Window x:Class="DbhSasmGui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Detroit — Session Auto Save Manager (launcher)"
+        Height="720" Width="920"
+        MinHeight="560" MinWidth="760">
+  <DockPanel>
+    <StatusBar DockPanel.Dock="Bottom">
+      <StatusBarItem>
+        <TextBlock x:Name="StatusText" Text="Ready"/>
+      </StatusBarItem>
+    </StatusBar>
+
+    <TabControl Margin="8">
+      <TabItem Header="Launch">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8,8,0">
+          <StackPanel>
+            <GroupBox Header="Profile" Margin="0,0,0,8">
+              <Grid Margin="8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Label Grid.Column="0" Content="Active profile:" VerticalAlignment="Center"/>
+                <ComboBox x:Name="ProfileCombo" Grid.Column="1" Margin="8,0" VerticalAlignment="Center"
+                          SelectionChanged="ProfileCombo_SelectionChanged"/>
+                <Button Grid.Column="2" Content="New…" Width="72" Margin="0,0,8,0" Click="NewProfile_Click"/>
+                <Button Grid.Column="3" Content="Delete" Width="72" Click="DeleteProfile_Click"/>
+              </Grid>
+            </GroupBox>
+
+            <GroupBox Header="Legacy Session Auto Save Manager" Margin="0,0,0,8">
+              <StackPanel Margin="8">
+                <CheckBox x:Name="UsePythonScriptCheck" Content="Launch via Python script (instead of .exe)"
+                          Margin="0,0,0,8" Checked="UsePythonScriptCheck_Changed" Unchecked="UsePythonScriptCheck_Changed"/>
+                <Grid Margin="0,0,0,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="LegacyToolPathBox" Grid.Column="0" MinHeight="24" VerticalContentAlignment="Center"/>
+                  <Button Grid.Column="1" Content="Browse…" Width="88" Margin="8,0,0,0" Click="BrowseLegacyTool_Click"/>
+                </Grid>
+                <Grid Margin="0,0,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Label Grid.Column="0" Content="Python (.exe):" VerticalAlignment="Center"/>
+                  <TextBox x:Name="PythonPathBox" Grid.Column="1" Margin="8,0" MinHeight="24" VerticalContentAlignment="Center"/>
+                  <Button Grid.Column="2" Content="Browse…" Width="88" Click="BrowsePython_Click"/>
+                </Grid>
+                <TextBlock Text="Leave Python path empty to use py -3 or python from PATH." FontStyle="Italic" Foreground="Gray" Margin="0,4,0,0"/>
+              </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Game" Margin="0,0,0,8">
+              <StackPanel Margin="8">
+                <Grid Margin="0,0,0,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="GameExePathBox" Grid.Column="0" MinHeight="24" VerticalContentAlignment="Center"/>
+                  <Button Grid.Column="1" Content="Browse…" Width="88" Margin="8,0,8,0" Click="BrowseGameExe_Click"/>
+                  <Button Grid.Column="2" Content="Next to game" Width="96" Click="GuessLegacyNextToGame_Click"
+                          ToolTip="Set legacy tool path to SessionAutoSaveManager.exe in the same folder as the game exe (if present)."/>
+                </Grid>
+                <CheckBox x:Name="PassGameExeCheck" Content="Pass game path to tool (-e). Leave off for registry / working-directory discovery (recommended for Steam)."
+                          TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock TextWrapping="Wrap" Foreground="DarkOrange" FontSize="11"
+                           Text="Note: pointing -e at a Steam-installed DetroitBecomeHuman.exe may trigger Steam initialization issues for some setups (per original readme). Use -e mainly for non-Steam installs."/>
+              </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Session &amp; autosave options" Margin="0,0,0,8">
+              <Grid Margin="8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="80"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Grid.Row="0" Grid.Column="0" Content="Session name:" VerticalAlignment="Center"/>
+                <TextBox x:Name="SessionNameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Margin="8,4" VerticalContentAlignment="Center"/>
+                <Label Grid.Row="1" Grid.Column="0" Content="Frequency (minutes):" VerticalAlignment="Center"/>
+                <TextBox x:Name="FrequencyBox" Grid.Row="1" Grid.Column="1" Margin="8,4" Width="80" HorizontalAlignment="Left" VerticalContentAlignment="Center"/>
+                <Label Grid.Row="2" Grid.Column="0" Content="Max saves:" VerticalAlignment="Center"/>
+                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="8,4">
+                  <TextBox x:Name="MaxSavesBox" Width="80" VerticalContentAlignment="Center" TextChanged="MaxSavesBox_TextChanged"/>
+                  <CheckBox x:Name="UnlimitedSavesCheck" Content="Unlimited (pass -m 0)" Margin="16,0,0,0" VerticalAlignment="Center"
+                            Checked="UnlimitedSavesCheck_Changed" Unchecked="UnlimitedSavesCheck_Changed"/>
+                </StackPanel>
+              </Grid>
+            </GroupBox>
+
+            <GroupBox Header="Advanced" Margin="0,0,0,8">
+              <StackPanel Margin="8">
+                <CheckBox x:Name="DebugCheck" Content="Debug (-d)" Margin="0,0,0,4" Checked="DebugTrace_Changed" Unchecked="DebugTrace_Changed"/>
+                <CheckBox x:Name="TraceCheck" Content="Trace (-t, includes debug)" Margin="0,0,0,8" Checked="DebugTrace_Changed" Unchecked="DebugTrace_Changed"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Label Grid.Column="0" Content="Working dir override:" VerticalAlignment="Center"/>
+                  <TextBox x:Name="WorkingDirBox" Grid.Column="1" Margin="8,0" MinHeight="24" VerticalContentAlignment="Center"/>
+                  <Button Grid.Column="2" Content="Browse…" Width="88" Click="BrowseWorkingDir_Click"/>
+                </Grid>
+                <TextBlock Text="Leave empty to use the game folder (if known) or the legacy tool folder." FontStyle="Italic" Foreground="Gray" Margin="0,4,0,0"/>
+              </StackPanel>
+            </GroupBox>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+              <Button Content="Save settings" Width="120" Margin="0,0,8,0" Click="SaveSettings_Click"/>
+              <Button Content="Launch Session Auto Save Manager" MinWidth="220" FontWeight="SemiBold" Margin="0,0,8,0" Click="Launch_Click"/>
+              <Button Content="Test (-h)" Width="88" ToolTip="Runs the legacy tool with -h (help) in a console window." Click="TestHelp_Click"/>
+            </StackPanel>
+
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="Gray" FontSize="11"
+                       Text="Restore / continue uses the legacy tool’s own console menu. Keep that window visible when checkpoints exist."/>
+
+            <TextBlock x:Name="LastCommandText" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11" Visibility="Collapsed"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Saves on disk">
+        <DockPanel Margin="8">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Refresh" Width="88" Margin="0,0,8,0" Click="RefreshDisk_Click"/>
+            <Button Content="Open autosaves root" MinWidth="140" Margin="0,0,8,0" Click="OpenAutosaves_Click"/>
+            <Button Content="Open live save folder" MinWidth="150" Click="OpenLiveSave_Click"/>
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="Open session folder" MinWidth="130" Margin="0,0,8,0" Click="OpenSessionFolder_Click"/>
+            <Button Content="Open checkpoint folder" MinWidth="150" Margin="0,0,8,0" Click="OpenCheckpointFolder_Click"/>
+            <Button Content="Rename checkpoint…" MinWidth="130" Margin="0,0,8,0" Click="RenameCheckpoint_Click"/>
+            <Button Content="Duplicate session…" MinWidth="130" Click="DuplicateSession_Click"/>
+          </StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <GroupBox Grid.Column="0" Header="Sessions" Margin="0,0,4,0">
+              <ListBox x:Name="SessionsList" DisplayMemberPath="." SelectionChanged="SessionsList_SelectionChanged"/>
+            </GroupBox>
+            <GroupBox Grid.Column="1" Header="Checkpoints (session folder)" Margin="4,0,0,0">
+              <ListBox x:Name="CheckpointsList" DisplayMemberPath="."/>
+            </GroupBox>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>
